@@ -67,6 +67,7 @@
         }
         .player-wrap.spotify { aspect-ratio: auto; height: 152px; background: none; }
         .player-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .reveal-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
         .next-row { margin-top: 1rem; }
 
         /* Summary */
@@ -83,7 +84,7 @@
     <header>
         <div>
             <h1>Name That Melody</h1>
-            <p class="subtitle">Guess the song from a picture of its melody. Silent until you ask for help; the answer reveal plays the real song from YouTube.</p>
+            <p class="subtitle">Guess the song from a picture of its melody. Silent until you ask for help; the reveal plays the tune, and you can watch the original on YouTube.</p>
         </div>
         <a class="private-link" href="/">← Tools</a>
     </header>
@@ -116,7 +117,11 @@
             <h2>It's…</h2>
             <div class="answer-title" id="answer-title"></div>
             <div class="answer-meta"><span id="answer-meta"></span> · <span id="answer-points" class="points"></span></div>
-            <div id="player" class="player-wrap"></div>
+            <div class="reveal-actions">
+                <button id="replay-btn" class="ghost-btn">Play melody</button>
+                <button id="watch-btn" class="ghost-btn">Watch the original on YouTube</button>
+            </div>
+            <div id="player" class="player-wrap" hidden></div>
             <div class="next-row"><button id="next-btn" class="primary-btn">Next song →</button></div>
         </div>
     </section>
@@ -144,6 +149,23 @@
         // `pickup` is how many beats come before bar 1, beat 1. `beatsPerBar` sets the
         // bar lines shown by the downbeat hint. `yt` is the official (embeddable)
         // video; `spotify` (a track id) may be given instead or as well.
+        // Compact melody notation: "E4/1 D#4/0.5 r/0.5" = note (or r for a rest) /
+        // length in beats, played one after another.
+        function mel(str) {
+            const out = []; let t = 0;
+            for (const tok of str.trim().split(/\s+/)) {
+                const [n, d] = tok.split('/'); const len = parseFloat(d);
+                if (n !== 'r') {
+                    const m = n.match(/^([A-G])(#|b)?(-?\d)$/);
+                    if (!m) throw new Error('bad note ' + tok);
+                    const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]];
+                    out.push([12 * (+m[3] + 1) + base + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0), t, len]);
+                }
+                t += len;
+            }
+            return out;
+        }
+
         const SONGS = [
             {
                 title: 'Seven Nation Army', artist: 'The White Stripes', year: 2003,
@@ -222,6 +244,80 @@
                         [76,13,0.5],[75,13.5,0.5],[76,14,0.5],[71,14.5,0.5],[74,15,0.5],[72,15.5,0.5],
                         [69,16,1.5]],
             },
+
+            // ---- Added 2026-12-11 ----
+            { title: 'Happy Birthday to You', artist: 'Traditional (Mildred & Patty Hill)', year: 1893,
+              aliases: ['happy birthday'], bpm: 100, beatsPerBar: 3, pickup: 1, yt: '_z-1fTlSDF0',
+              notes: mel('G4/0.75 G4/0.25 A4/1 G4/1 C5/1 B4/2 G4/0.75 G4/0.25 A4/1 G4/1 D5/1 C5/2') },
+            { title: 'Ode to Joy', artist: 'Ludwig van Beethoven (Symphony No. 9)', year: 1824,
+              aliases: ['symphony no 9', 'beethoven 9', 'beethovens 9th', 'ode an die freude'], bpm: 120, beatsPerBar: 4, pickup: 0, yt: 'fzyO3fLV5O0',
+              notes: mel('E4/1 E4/1 F4/1 G4/1 G4/1 F4/1 E4/1 D4/1 C4/1 C4/1 D4/1 E4/1 E4/1.5 D4/0.5 D4/2') },
+            { title: 'Twinkle, Twinkle, Little Star', artist: 'Traditional (French melody)', year: 1761,
+              aliases: ['twinkle twinkle', 'twinkle twinkle little star', 'ah vous dirai je maman', 'abc song', 'baa baa black sheep'], bpm: 100, beatsPerBar: 4, pickup: 0, yt: 'yCjJyiqpAuU',
+              notes: mel('C4/1 C4/1 G4/1 G4/1 A4/1 A4/1 G4/2 F4/1 F4/1 E4/1 E4/1 D4/1 D4/1 C4/2') },
+            { title: 'Jingle Bells', artist: 'James Lord Pierpont', year: 1857,
+              aliases: [], bpm: 120, beatsPerBar: 4, pickup: 0, yt: '3CWJNqyub3o',
+              notes: mel('E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/0.5 E4/4') },
+            { title: 'Mary Had a Little Lamb', artist: 'Traditional', year: 1830,
+              aliases: ['mary had a lamb'], bpm: 110, beatsPerBar: 4, pickup: 0, yt: 'CkRdvGmcCBE',
+              notes: mel('E4/1 D4/1 C4/1 D4/1 E4/1 E4/1 E4/2 D4/1 D4/1 D4/2 E4/1 G4/1 G4/2') },
+            { title: 'Eine kleine Nachtmusik', artist: 'Wolfgang Amadeus Mozart', year: 1787,
+              aliases: ['a little night music', 'serenade no 13', 'eine kleine nacht musik'], bpm: 132, beatsPerBar: 4, pickup: 0, yt: 'oy2zDJPIgwc',
+              notes: mel('G4/1 r/0.5 D4/0.5 G4/1 r/0.5 D4/0.5 G4/0.5 D4/0.5 G4/0.5 B4/0.5 D5/2 C5/1 r/0.5 A4/0.5 C5/1 r/0.5 A4/0.5 C5/0.5 A4/0.5 F#4/0.5 A4/0.5 D4/2') },
+            { title: 'Toccata and Fugue in D minor', artist: 'Johann Sebastian Bach', year: 'c. 1704',
+              aliases: ['toccata', 'toccata and fugue', 'bwv 565', 'toccata in d minor'], bpm: 60, beatsPerBar: 4, pickup: 0, yt: 'erXG9vnN-GI',
+              tempoText: 'Free and dramatic: about 60 BPM, with long pauses.',
+              downbeat: 'There is no steady beat to find: it is the opening flourish, played freely on an organ.',
+              notes: mel('A5/0.25 G5/0.25 A5/1.5 r/1 G5/0.25 F5/0.25 E5/0.25 D5/0.25 C#5/1 D5/2') },
+            { title: 'Brahms’ Lullaby', artist: 'Johannes Brahms (Wiegenlied)', year: 1868,
+              aliases: ['brahms lullaby', 'lullaby', 'wiegenlied', 'cradle song', 'lullaby and good night'], bpm: 84, beatsPerBar: 3, pickup: 1, yt: 'IXcGORjWte8',
+              notes: mel('E4/0.5 E4/0.5 G4/2 E4/0.5 E4/0.5 G4/2 E4/0.5 G4/0.5 C5/1 B4/1.5 A4/0.5 A4/1 G4/2') },
+            { title: 'Greensleeves', artist: 'Traditional (English)', year: '16th century',
+              aliases: ['green sleeves', 'what child is this'], bpm: 150, beatsPerBar: 3, pickup: 1, yt: 'kdjYlrvVFNo',
+              notes: mel('A4/1 C5/2 D5/1 E5/1.5 F5/0.5 E5/1 D5/2 B4/1 G4/1.5 A4/0.5 B4/1 C5/2 A4/1 A4/1.5 G#4/0.5 A4/1 B4/2 G#4/1 E4/2') },
+            { title: 'Korobeiniki', artist: 'Russian folk song (the Tetris theme)', year: 1861,
+              aliases: ['tetris', 'tetris theme', 'korobushka', 'korobeiniki tetris'], bpm: 144, beatsPerBar: 4, pickup: 0, yt: 'yHqiPqDvMDs',
+              notes: mel('E5/1 B4/0.5 C5/0.5 D5/1 C5/0.5 B4/0.5 A4/1 A4/0.5 C5/0.5 E5/1 D5/0.5 C5/0.5 B4/1.5 C5/0.5 D5/1 E5/1 C5/1 A4/1 A4/2') },
+            { title: 'Mission: Impossible Theme', artist: 'Lalo Schifrin', year: 1966,
+              aliases: ['mission impossible'], bpm: 160, beatsPerBar: 5, pickup: 0, yt: 'pz7Y-0cY1zU',
+              tempoText: '160 BPM, in 5/4 time (five beats to a bar).',
+              notes: mel('G4/1.5 G4/1.5 Bb4/1 C5/1 G4/1.5 G4/1.5 F4/1 F#4/1') },
+            { title: 'The Pink Panther Theme', artist: 'Henry Mancini', year: 1963,
+              aliases: ['pink panther', 'pink panther theme'], bpm: 116, beatsPerBar: 4, pickup: 0.5, yt: 'wDoDYEFIMas',
+              notes: mel('D#4/0.5 E4/2.5 r/1 F#4/0.5 G4/2.5 r/1 D#4/0.5 E4/0.5 F#4/0.5 G4/0.5 C5/0.5 B4/0.5 E4/0.5 G4/0.5 B4/0.5 Bb4/4') },
+            { title: 'Star Wars (Main Title)', artist: 'John Williams', year: 1977,
+              aliases: ['star wars', 'star wars theme', 'star wars main theme', 'main title'], bpm: 108, beatsPerBar: 4, pickup: 1, yt: '54hoKbTWon4',
+              notes: mel('D4/0.33 D4/0.33 D4/0.34 G4/2 D5/2 C5/0.33 B4/0.33 A4/0.34 G5/2 D5/1 C5/0.33 B4/0.33 A4/0.34 G5/2 D5/1 C5/0.33 B4/0.33 C5/0.34 A4/2') },
+            { title: 'The Imperial March', artist: 'John Williams', year: 1980,
+              aliases: ['imperial march', 'darth vader theme', 'darth vaders theme', 'vader theme'], bpm: 103, beatsPerBar: 4, pickup: 0, yt: 'vsMWVW4xtwI',
+              notes: mel('G4/1 G4/1 G4/1 Eb4/0.75 Bb4/0.25 G4/1 Eb4/0.75 Bb4/0.25 G4/2 D5/1 D5/1 D5/1 Eb5/0.75 Bb4/0.25 F#4/1 Eb4/0.75 Bb4/0.25 G4/2') },
+            { title: 'Hedwig’s Theme', artist: 'John Williams (Harry Potter)', year: 2001,
+              aliases: ['hedwigs theme', 'harry potter', 'harry potter theme'], bpm: 180, beatsPerBar: 3, pickup: 1, yt: 'wtHra9tFISY',
+              notes: mel('B4/1 E5/1.5 G5/0.5 F#5/1 E5/2 B5/1 A5/3 F#5/3 E5/1.5 G5/0.5 F#5/1 D#5/2 F5/1 B4/3') },
+            { title: 'Game of Thrones Theme', artist: 'Ramin Djawadi', year: 2011,
+              aliases: ['game of thrones', 'got theme'], bpm: 160, beatsPerBar: 3, pickup: 0, yt: 'AdQ3JDLlmPI',
+              notes: mel('G4/1 C4/1 Eb4/0.5 F4/0.5 G4/1 C4/1 Eb4/0.5 F4/0.5 G4/1 C4/1 E4/0.5 F4/0.5 G4/1 C4/1 E4/0.5 F4/0.5') },
+            { title: 'Iron Man', artist: 'Black Sabbath', year: 1970,
+              aliases: [], bpm: 76, beatsPerBar: 4, pickup: 0, yt: 'b3-QqGVt-tM',
+              notes: mel('B3/1 D4/1 D4/0.5 E4/0.5 E4/1 G4/0.25 F#4/0.25 G4/0.25 F#4/0.25 G4/0.25 F#4/0.25 D4/0.5 D4/0.5 E4/0.5 E4/1') },
+            { title: '(I Can’t Get No) Satisfaction', artist: 'The Rolling Stones', year: 1965,
+              aliases: ['i cant get no satisfaction', 'cant get no satisfaction'], bpm: 136, beatsPerBar: 4, pickup: 0, yt: 'nrIPxlFzDi0',
+              notes: mel('B3/0.5 B3/0.5 r/0.5 B3/0.5 C#4/0.5 D4/1.5 D4/0.5 D4/0.5 C#4/0.5 C#4/0.5 B3/1') },
+            { title: 'Hey Jude', artist: 'The Beatles', year: 1968,
+              aliases: [], bpm: 74, beatsPerBar: 4, pickup: 0, yt: 'A_MjCqQoLLA',
+              notes: mel('C5/1 A4/2 r/0.5 A4/0.5 C5/0.5 D5/0.5 G4/2 r/0.5 G4/0.5 A4/0.5 Bb4/0.5 F5/1 F5/0.5 E5/0.5 C5/0.5 D5/0.5 C5/0.5 Bb4/0.5 A4/2') },
+            { title: 'Yesterday', artist: 'The Beatles', year: 1965,
+              aliases: [], bpm: 96, beatsPerBar: 4, pickup: 0, yt: 'NrgmdOz227I',
+              notes: mel('G4/0.5 F4/0.5 F4/2 r/1 A4/0.5 B4/0.5 C#5/0.5 D5/0.5 E5/0.5 F5/0.5 E5/0.75 D5/0.25 D5/2') },
+            { title: 'Axel F', artist: 'Harold Faltermeyer', year: 1984,
+              aliases: ['beverly hills cop', 'beverly hills cop theme', 'crazy frog'], bpm: 117, beatsPerBar: 4, pickup: 0, yt: 'Qx2gvHjNhQ0',
+              notes: mel('F4/1 Ab4/0.75 F4/0.5 F4/0.25 Bb4/0.5 F4/0.5 Eb4/0.5 F4/1 C5/0.75 F4/0.5 F4/0.25 Db5/0.5 C5/0.5 Ab4/0.5 F4/0.5 C5/0.5 F5/0.5 F4/0.25 Eb4/0.5 Eb4/0.25 C4/0.5 G4/0.5 F4/2') },
+            { title: 'He’s a Pirate', artist: 'Klaus Badelt (Pirates of the Caribbean)', year: 2003,
+              aliases: ['hes a pirate', 'pirates of the caribbean', 'pirates of the caribbean theme'], bpm: 160, beatsPerBar: 3, pickup: 1, yt: 'dFBBKfw59kA',
+              notes: mel('A4/0.5 C5/0.5 D5/1 D5/1 D5/0.5 E5/0.5 F5/1 F5/1 F5/0.5 G5/0.5 E5/1 E5/1 D5/0.5 C5/0.5 C5/0.5 D5/1.5') },
+            { title: 'The Simpsons Theme', artist: 'Danny Elfman', year: 1989,
+              aliases: ['simpsons', 'simpsons theme', 'the simpsons'], bpm: 172, beatsPerBar: 4, pickup: 0, yt: 'NL4KPS51gxs',
+              notes: mel('C5/1.5 E5/1 F#5/1 A5/0.5 G5/1.5 E5/1 C5/1 A4/0.5 F#4/0.5 F#4/0.5 F#4/0.5 G4/1.5') },
         ];
         const MAX_POINTS = 4;
         const HINTS = ['tempo', 'downbeat', 'play'];
@@ -293,6 +389,13 @@
             $('guess-input').focus();
         }
 
+        function downbeatText(s) {
+            if (s.downbeat) return s.downbeat;
+            if (!s.pickup) return 'No pickup: the very first note is beat 1.';
+            const n = s.notes.filter(([, st]) => st < s.pickup - 1e-6).length;
+            return `The first ${n === 1 ? 'note is a pickup' : n + ' notes are a pickup'}; beat 1 is note ${n + 1}.`;
+        }
+
         function addHint(label, text) {
             const li = document.createElement('li');
             const b = document.createElement('b');
@@ -310,7 +413,7 @@
                 $('hint-btn').textContent = 'Hint: where’s beat 1?';
             } else if (kind === 'downbeat') {
                 downbeatShown = true;
-                addHint('Beat 1', s.downbeat + ' Bar lines are now drawn on the roll.');
+                addHint('Beat 1', downbeatText(s) + ' Bar lines are now drawn on the roll.');
                 drawRoll();
                 $('hint-btn').textContent = 'Hint: hear it';
             } else if (kind === 'play') {
@@ -347,10 +450,17 @@
             const p = $('answer-points');
             p.textContent = points ? `+${points} point${points === 1 ? '' : 's'}` : 'no points';
             p.className = 'points' + (points ? '' : ' zero');
-            embedSong(s);
-            downbeatShown = true; drawRoll();
+            // The reveal plays the synth melody; the real recording is opt-in, so
+            // nothing third-party loads unless the player asks for it.
+            $('player').innerHTML = ''; $('player').hidden = true;
+            const source = s.yt ? 'YouTube' : s.spotify ? 'Spotify' : null;
+            $('watch-btn').hidden = !source;
+            $('watch-btn').textContent = s.yt ? 'Watch the original on YouTube' : 'Listen to the original on Spotify';
+            downbeatShown = true;
             $('next-btn').textContent = idx + 1 < order.length ? 'Next song →' : 'See final score →';
             $('reveal').hidden = false;
+            drawRoll();
+            playSynth();
             $('next-btn').focus();
         }
 
@@ -372,9 +482,17 @@
                 f.title = `${s.title} on Spotify`;
             } else return;
             wrap.replaceChildren(f);
+            wrap.hidden = false;
+        }
+
+        function watchOriginal() {
+            stopSynth();
+            embedSong(song());
+            $('watch-btn').hidden = true;
         }
 
         function next() {
+            stopSynth();
             $('player').innerHTML = '';   // stop the video
             idx++;
             if (idx < order.length) showQuestion();
@@ -504,7 +622,7 @@
             }
             voices.master = master;
             const total = Math.max(...s.notes.map(n => n[1] + n[2]));
-            $('play-btn').textContent = 'Stop';
+            setSynthLabels(true);
             const tick = () => {
                 const b = (audioCtx.currentTime - t0) / spb;
                 if (b > total) { stopSynth(); return; }
@@ -514,6 +632,11 @@
             rafId = requestAnimationFrame(tick);
         }
 
+        function setSynthLabels(playing) {
+            $('play-btn').textContent = playing ? 'Stop' : 'Play melody';
+            $('replay-btn').textContent = playing ? 'Stop' : 'Play melody';
+        }
+
         function stopSynth() {
             cancelAnimationFrame(rafId);
             for (const v of voices) { try { v.stop(); } catch {} }
@@ -521,7 +644,7 @@
             voices = [];
             const wasPlaying = playhead !== null;
             playhead = null;
-            $('play-btn').textContent = 'Play melody';
+            setSynthLabels(false);
             if (wasPlaying && !$('quiz').hidden) drawRoll();
         }
 
@@ -534,6 +657,8 @@
         });
         $('hint-btn').addEventListener('click', takeHint);
         $('play-btn').addEventListener('click', () => (voices.length ? stopSynth() : playSynth()));
+        $('replay-btn').addEventListener('click', () => (voices.length ? stopSynth() : playSynth()));
+        $('watch-btn').addEventListener('click', watchOriginal);
         $('giveup-btn').addEventListener('click', () => reveal(0));
         $('next-btn').addEventListener('click', next);
         $('again-btn').addEventListener('click', startGame);
