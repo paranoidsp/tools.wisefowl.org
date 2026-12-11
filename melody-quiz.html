@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name That Melody — Wisefowl Tools</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦆</text></svg>">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Score bar */
+        .scorebar {
+            display: flex; justify-content: space-between; align-items: baseline;
+            font-size: 0.9rem; color: #6b7280; margin-bottom: 0.75rem;
+        }
+        .scorebar strong { color: #1a1a1a; font-size: 1.1rem; }
+
+        /* Piano roll */
+        .roll-wrap {
+            position: relative; width: 100%; background: white;
+            border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden;
+        }
+        #roll { display: block; width: 100%; height: 280px; }
+
+        /* Guess row */
+        .guess-row { display: flex; gap: 0.5rem; margin: 1.25rem 0 0.5rem; flex-wrap: wrap; }
+        #guess-input {
+            flex: 1; min-width: 12rem; padding: 0.5rem 0.7rem;
+            border: 1px solid #e5e7eb; border-radius: 5px; font: inherit; font-size: 0.95rem;
+            color: #1a1a1a; background: white;
+        }
+        #guess-input:focus { outline: none; border-color: #2563eb; }
+        .primary-btn {
+            padding: 0.5rem 1.2rem; background: #2563eb; color: white; border: none;
+            border-radius: 5px; font-size: 0.95rem; cursor: pointer;
+        }
+        .primary-btn:hover { background: #1d4ed8; }
+        .primary-btn:disabled { background: #93c5fd; cursor: not-allowed; }
+        .ghost-btn {
+            padding: 0.45rem 0.9rem; background: white; color: #6b7280;
+            border: 1px solid #e5e7eb; border-radius: 5px; font-size: 0.9rem; cursor: pointer;
+        }
+        .ghost-btn:hover { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+        .ghost-btn:disabled { color: #9ca3af; border-color: #f3f4f6; background: white; cursor: not-allowed; }
+
+        #feedback { min-height: 1.4rem; font-size: 0.9rem; }
+        #feedback.wrong { color: #dc2626; }
+
+        /* Hints */
+        .hint-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+        .hint-row .label { font-size: 0.85rem; color: #6b7280; margin-right: 0.25rem; }
+        #hints { list-style: none; margin-top: 0.75rem; }
+        #hints li {
+            font-size: 0.9rem; padding: 0.5rem 0.75rem; margin-bottom: 0.4rem;
+            background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 5px;
+        }
+        #hints li b { color: #2563eb; font-weight: 600; margin-right: 0.35rem; }
+
+        /* Reveal */
+        #reveal h2 { margin-top: 2rem; }
+        .answer-title { font-size: 1.3rem; font-weight: 600; }
+        .answer-meta { color: #6b7280; font-size: 0.9rem; }
+        .points { color: #16a34a; font-weight: 600; }
+        .points.zero { color: #9ca3af; }
+        .player-wrap {
+            position: relative; width: 100%; aspect-ratio: 16 / 9;
+            background: #1a1a1a; border-radius: 6px; overflow: hidden; margin: 1rem 0 0.5rem;
+        }
+        .player-wrap.spotify { aspect-ratio: auto; height: 152px; background: none; }
+        .player-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .next-row { margin-top: 1rem; }
+
+        /* Summary */
+        #summary-list li {
+            display: flex; justify-content: space-between; gap: 1rem;
+            font-size: 0.9rem; border-bottom: 1px solid #f3f4f6;
+        }
+        #summary-list .meta { color: #6b7280; white-space: nowrap; }
+
+        .notice { font-size: 0.8rem; color: #9ca3af; margin-top: 1.5rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>Name That Melody</h1>
+            <p class="subtitle">Guess the song from a picture of its melody. Silent until you ask for help; the answer reveal plays the real song from YouTube.</p>
+        </div>
+        <a class="private-link" href="/">← Tools</a>
+    </header>
+
+    <section id="quiz">
+        <div class="scorebar">
+            <span id="progress">Song 1 of 8</span>
+            <span>Score <strong id="score">0</strong></span>
+        </div>
+
+        <div class="roll-wrap"><canvas id="roll" aria-label="Piano roll of the mystery melody"></canvas></div>
+
+        <div id="question-controls">
+            <div class="guess-row">
+                <input id="guess-input" type="text" placeholder="What's this song?" autocomplete="off" spellcheck="false">
+                <button id="guess-btn" class="primary-btn">Guess</button>
+            </div>
+            <div id="feedback" aria-live="polite"></div>
+
+            <div class="hint-row">
+                <span class="label">Stuck?</span>
+                <button id="hint-btn" class="ghost-btn">Hint: tempo</button>
+                <button id="play-btn" class="ghost-btn" hidden>Play melody</button>
+                <button id="giveup-btn" class="ghost-btn">Show answer</button>
+            </div>
+            <ul id="hints"></ul>
+        </div>
+
+        <div id="reveal" hidden>
+            <h2>It's…</h2>
+            <div class="answer-title" id="answer-title"></div>
+            <div class="answer-meta"><span id="answer-meta"></span> · <span id="answer-points" class="points"></span></div>
+            <div id="player" class="player-wrap"></div>
+            <div class="next-row"><button id="next-btn" class="primary-btn">Next song →</button></div>
+        </div>
+    </section>
+
+    <section id="summary" hidden>
+        <h2>Final score: <span id="final-score"></span></h2>
+        <ul id="summary-list"></ul>
+        <div class="next-row"><button id="again-btn" class="primary-btn">Play again</button></div>
+    </section>
+
+    <p class="notice">
+        Each song is worth 4 points, minus 1 for each hint. Melodies are short hand transcriptions of the
+        best-known hook (sometimes a riff or bassline rather than the vocal), so the synth playback is a rough
+        sketch, not the recording. Typos are forgiven.
+    </p>
+
+    <footer>
+        <a href="/changelog.html">changelog</a> &middot;
+        <a href="https://en.wikipedia.org/wiki/Existentialism">wisefowl.org</a>
+    </footer>
+
+    <script>
+        // ---- Songs ---------------------------------------------------------------
+        // notes: [midi pitch, start beat, length in beats]. Beat 0 is the first note;
+        // `pickup` is how many beats come before bar 1, beat 1. `beatsPerBar` sets the
+        // bar lines shown by the downbeat hint. `yt` is the official (embeddable)
+        // video; `spotify` (a track id) may be given instead or as well.
+        const SONGS = [
+            {
+                title: 'Seven Nation Army', artist: 'The White Stripes', year: 2003,
+                aliases: ['7 nation army'], bpm: 124, beatsPerBar: 4, pickup: 0,
+                downbeat: 'No pickup: the very first note is beat 1, and the riff fills two bars.',
+                yt: '0J2QdDbelmY',
+                notes: [[64,0,1.5],[64,1.5,0.5],[67,2,0.75],[64,2.75,0.75],[62,3.5,0.5],[60,4,2],[59,6,2]],
+            },
+            {
+                title: 'Smoke on the Water', artist: 'Deep Purple', year: 1972,
+                aliases: ['smoke on water'], bpm: 112, beatsPerBar: 4, pickup: 0,
+                downbeat: 'No pickup: each three- or four-note phrase starts on beat 1 of its own bar.',
+                yt: 'Q2FzZSBD5LE',
+                notes: [[55,0,1],[58,1,1],[60,2,1.5],
+                        [55,4,1],[58,5,1],[61,6,0.5],[60,6.5,1.5],
+                        [55,8,1],[58,9,1],[60,10,1.5],[58,12,1],[55,13,2.5]],
+            },
+            {
+                title: 'Never Gonna Give You Up', artist: 'Rick Astley', year: 1987,
+                aliases: ['never gonna give u up', 'never going to give you up', 'rickroll', 'rick roll'],
+                bpm: 113, beatsPerBar: 4, pickup: 1,
+                downbeat: 'The four quick notes at the start are a pickup; the downbeat is the long note right after them.',
+                yt: 'dQw4w9WgXcQ',
+                notes: [[67,0,0.25],[69,0.25,0.25],[72,0.5,0.25],[69,0.75,0.25],[76,1,0.75],[76,1.75,0.75],[74,2.5,1.5],
+                        [67,4,0.25],[69,4.25,0.25],[72,4.5,0.25],[69,4.75,0.25],[74,5,0.75],[74,5.75,0.75],[72,6.5,0.5],[71,7,0.25],[69,7.25,0.75],
+                        [67,8,0.25],[69,8.25,0.25],[72,8.5,0.25],[69,8.75,0.25],[72,9,0.5],[74,9.5,0.5],[71,10,0.5],[69,10.5,0.5],[67,11,0.75],[74,12,1],[72,13,1.5]],
+            },
+            {
+                title: 'Sweet Child O\' Mine', artist: 'Guns N\' Roses', year: 1987,
+                aliases: ['sweet child of mine', 'sweet child o mine', 'sweet child'],
+                bpm: 125, beatsPerBar: 4, pickup: 0,
+                downbeat: 'No pickup: the lowest note of each eight-note pattern lands on beat 1.',
+                yt: '1w7OgIMMRc4',
+                notes: [62,74,69,67,79,69,78,69, 62,74,69,67,79,69,78,69,
+                        64,74,69,67,79,69,78,69, 64,74,69,67,79,69,78,69]
+                        .map((p, i) => [p, i * 0.5, 0.5]),
+            },
+            {
+                title: 'Billie Jean', artist: 'Michael Jackson', year: 1982,
+                aliases: [], bpm: 117, beatsPerBar: 4, pickup: 0,
+                downbeat: 'No pickup: it is the bassline, and each bar starts on its lowest repeated note.',
+                yt: 'Zi_XLOBDo_Y',
+                notes: [42,37,40,42,40,37,35,37, 42,37,40,42,40,37,35,37]
+                        .map((p, i) => [p, i * 0.5, 0.45]),
+            },
+            {
+                title: 'Take On Me', artist: 'a-ha', year: 1985,
+                aliases: [], bpm: 169, beatsPerBar: 4, pickup: 0,
+                downbeat: 'No pickup: the first two repeated notes start bar 1. It is the synth riff, not the vocal.',
+                yt: 'djV11Xbc914',
+                notes: [[78,0],[78,1],[74,2],[71,3],[71,5],[76,7],[76,9],[76,11],[80,12],[80,13],[81,14],[83,15],
+                        [81,16],[81,17],[81,18],[76,19],[74,21],[78,23],[78,25],[78,27],[76,28],[76,29],[78,30],[76,31]]
+                        .map(([p, s]) => [p, s * 0.5, 0.45]),
+            },
+            {
+                title: 'All Star', artist: 'Smash Mouth', year: 1999,
+                aliases: ['allstar', 'all-star', 'somebody once told me'], bpm: 104, beatsPerBar: 4, pickup: 1,
+                downbeat: 'The first two notes ("some-bo…") are a pickup; beat 1 is the third note.',
+                yt: 'L_jWHffIx5E',
+                notes: [[66,0,0.5],[73,0.5,0.5],[70,1,0.5],[70,1.5,0.5],[68,2,0.75],[66,2.75,0.75],[66,3.5,0.5],
+                        [71,4,0.5],[70,4.5,0.5],[70,5,0.5],[68,5.5,0.5],[68,6,0.75],[66,6.75,1.25]],
+            },
+            {
+                title: 'Für Elise', artist: 'Ludwig van Beethoven', year: 1810,
+                aliases: ['fur elise', 'fuer elise', 'for elise', 'bagatelle no 25'],
+                // Counted in eighth notes: 3/8 time, about 140 eighths a minute.
+                bpm: 140, beatsPerBar: 3, pickup: 1,
+                tempoText: '3/8 time, about 140 eighth notes a minute (gentle, not fast).',
+                downbeat: 'The first two quick notes are a pickup; bar 1 starts on the third note.',
+                yt: 'wfF0zHeU3Zs',
+                notes: [[76,0,0.5],[75,0.5,0.5],
+                        [76,1,0.5],[75,1.5,0.5],[76,2,0.5],[71,2.5,0.5],[74,3,0.5],[72,3.5,0.5],
+                        [69,4,1],[60,5.5,0.5],[64,6,0.5],[69,6.5,0.5],
+                        [71,7,1],[64,8.5,0.5],[68,9,0.5],[71,9.5,0.5],
+                        [72,10,1],[64,11.5,0.5],[76,12,0.5],[75,12.5,0.5],
+                        [76,13,0.5],[75,13.5,0.5],[76,14,0.5],[71,14.5,0.5],[74,15,0.5],[72,15.5,0.5],
+                        [69,16,1.5]],
+            },
+        ];
+        const MAX_POINTS = 4;
+        const HINTS = ['tempo', 'downbeat', 'play'];
+
+        // ---- Answer matching -----------------------------------------------------
+        function normalize(s) {
+            return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+                .toLowerCase().replace(/&/g, ' and ').replace(/['’`]/g, '')
+                .replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim()
+                .replace(/^the /, '');
+        }
+        function editDistance(a, b) {
+            const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= b.length; j++) d[0][j] = j;
+            for (let i = 1; i <= a.length; i++)
+                for (let j = 1; j <= b.length; j++)
+                    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+            return d[a.length][b.length];
+        }
+        function isCorrect(guess, song) {
+            const g = normalize(guess);
+            if (!g) return false;
+            return [song.title, ...song.aliases].map(normalize).some(t => {
+                const slack = t.length >= 10 ? 2 : t.length >= 5 ? 1 : 0;
+                return g === t || editDistance(g, t) <= slack;
+            });
+        }
+
+        // ---- State ---------------------------------------------------------------
+        const params = new URLSearchParams(location.search);
+        const $ = id => document.getElementById(id);
+        let order = [], idx = 0, score = 0, hintsUsed = 0, results = [], downbeatShown = false;
+
+        function shuffle(a) {
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function startGame() {
+            // ?order=fixed keeps the listed order (used by the tests).
+            order = SONGS.map((_, i) => i);
+            if (params.get('order') !== 'fixed') shuffle(order);
+            idx = 0; score = 0; results = [];
+            $('summary').hidden = true;
+            $('quiz').hidden = false;
+            showQuestion();
+        }
+
+        const song = () => SONGS[order[idx]];
+
+        function showQuestion() {
+            stopSynth();
+            hintsUsed = 0; downbeatShown = false;
+            $('progress').textContent = `Song ${idx + 1} of ${order.length}`;
+            $('score').textContent = score;
+            $('guess-input').value = '';
+            $('feedback').textContent = ''; $('feedback').className = '';
+            $('hints').innerHTML = '';
+            $('hint-btn').hidden = false; $('hint-btn').disabled = false;
+            $('hint-btn').textContent = 'Hint: tempo';
+            $('play-btn').hidden = true;
+            $('question-controls').hidden = false;
+            $('reveal').hidden = true;
+            $('player').innerHTML = '';
+            drawRoll();
+            $('guess-input').focus();
+        }
+
+        function addHint(label, text) {
+            const li = document.createElement('li');
+            const b = document.createElement('b');
+            b.textContent = label;
+            li.append(b, text);
+            $('hints').appendChild(li);
+        }
+
+        function takeHint() {
+            const s = song();
+            const kind = HINTS[hintsUsed];
+            hintsUsed++;
+            if (kind === 'tempo') {
+                addHint('Tempo', s.tempoText || `${s.bpm} BPM, ${s.beatsPerBar}/4 time.`);
+                $('hint-btn').textContent = 'Hint: where’s beat 1?';
+            } else if (kind === 'downbeat') {
+                downbeatShown = true;
+                addHint('Beat 1', s.downbeat + ' Bar lines are now drawn on the roll.');
+                drawRoll();
+                $('hint-btn').textContent = 'Hint: hear it';
+            } else if (kind === 'play') {
+                addHint('Listen', 'Press Play melody to hear the notes on a simple synth.');
+                $('hint-btn').hidden = true;
+                $('play-btn').hidden = false;
+                playSynth();
+            }
+            $('feedback').textContent = ''; $('feedback').className = '';
+            $('guess-input').focus();
+        }
+
+        function submitGuess() {
+            const guess = $('guess-input').value;
+            if (!guess.trim()) return;
+            if (isCorrect(guess, song())) {
+                reveal(Math.max(MAX_POINTS - hintsUsed, 1));
+            } else {
+                $('feedback').textContent = `Not “${guess.trim()}”. Try again, or take a hint.`;
+                $('feedback').className = 'wrong';
+                $('guess-input').select();
+            }
+        }
+
+        function reveal(points) {
+            stopSynth();
+            const s = song();
+            score += points;
+            results.push({ s, points });
+            $('score').textContent = score;
+            $('question-controls').hidden = true;
+            $('answer-title').textContent = s.title;
+            $('answer-meta').textContent = `${s.artist}, ${s.year}`;
+            const p = $('answer-points');
+            p.textContent = points ? `+${points} point${points === 1 ? '' : 's'}` : 'no points';
+            p.className = 'points' + (points ? '' : ' zero');
+            embedSong(s);
+            downbeatShown = true; drawRoll();
+            $('next-btn').textContent = idx + 1 < order.length ? 'Next song →' : 'See final score →';
+            $('reveal').hidden = false;
+            $('next-btn').focus();
+        }
+
+        // Only now does anything load from a third party. Prefer YouTube (privacy-
+        // enhanced nocookie domain, as in yt-audio.html); fall back to Spotify.
+        function embedSong(s) {
+            const wrap = $('player');
+            wrap.className = 'player-wrap';
+            const f = document.createElement('iframe');
+            f.allow = 'autoplay; encrypted-media; picture-in-picture';
+            f.allowFullscreen = true;
+            if (s.yt) {
+                const start = s.ytStart ? `&start=${s.ytStart}` : '';
+                f.src = `https://www.youtube-nocookie.com/embed/${s.yt}?autoplay=1&rel=0&playsinline=1${start}`;
+                f.title = `${s.title} on YouTube`;
+            } else if (s.spotify) {
+                wrap.classList.add('spotify');
+                f.src = `https://open.spotify.com/embed/track/${s.spotify}`;
+                f.title = `${s.title} on Spotify`;
+            } else return;
+            wrap.replaceChildren(f);
+        }
+
+        function next() {
+            $('player').innerHTML = '';   // stop the video
+            idx++;
+            if (idx < order.length) showQuestion();
+            else showSummary();
+        }
+
+        function showSummary() {
+            $('quiz').hidden = true;
+            $('final-score').textContent = `${score} of ${order.length * MAX_POINTS}`;
+            const ul = $('summary-list');
+            ul.innerHTML = '';
+            for (const { s, points } of results) {
+                const li = document.createElement('li');
+                const name = document.createElement('span');
+                name.textContent = `${s.title} — ${s.artist}`;
+                const meta = document.createElement('span');
+                meta.className = 'meta';
+                meta.textContent = points ? `+${points}` : '0';
+                li.append(name, meta);
+                ul.appendChild(li);
+            }
+            $('summary').hidden = false;
+            $('again-btn').focus();
+        }
+
+        // ---- Piano roll ----------------------------------------------------------
+        const canvas = $('roll');
+        let playhead = null;   // beat position while the synth plays
+
+        function drawRoll() {
+            const s = song();
+            const dpr = window.devicePixelRatio || 1;
+            const W = canvas.clientWidth, H = canvas.clientHeight;
+            canvas.width = W * dpr; canvas.height = H * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, W, H);
+
+            const pitches = s.notes.map(n => n[0]);
+            const lo = Math.min(...pitches) - 2, hi = Math.max(...pitches) + 2;
+            const rows = hi - lo + 1;
+            const end = Math.max(...s.notes.map(n => n[1] + n[2]));
+            const bar = s.beatsPerBar;
+            // Pad the timeline to a whole number of bars after the pickup.
+            const beats = s.pickup + Math.ceil((end - s.pickup) / bar) * bar;
+            const KB = 28, PAD = 8;
+            const x = b => KB + PAD + (b / beats) * (W - KB - PAD * 2);
+            const rowH = H / rows;
+            const y = p => (hi - p) * rowH;
+            const isBlack = p => [1, 3, 6, 8, 10].includes(((p % 12) + 12) % 12);
+
+            // Rows: shade black-key lanes, draw a mini keyboard on the left.
+            for (let p = lo; p <= hi; p++) {
+                ctx.fillStyle = isBlack(p) ? '#f3f4f6' : '#ffffff';
+                ctx.fillRect(KB, y(p), W - KB, rowH);
+                ctx.fillStyle = isBlack(p) ? '#374151' : '#ffffff';
+                ctx.fillRect(0, y(p), KB, rowH);
+                ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(0, Math.round(y(p)) + 0.5); ctx.lineTo(W, Math.round(y(p)) + 0.5); ctx.stroke();
+                if (p % 12 === 0) {   // label each C
+                    ctx.fillStyle = '#9ca3af';
+                    ctx.font = `${Math.min(10, rowH)}px system-ui`;
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('C' + (p / 12 - 1), 3, y(p) + rowH / 2);
+                }
+            }
+            ctx.fillStyle = '#e5e7eb'; ctx.fillRect(KB - 1, 0, 1, H);
+
+            // Faint beat grid from the first note. Bar lines only after the hint, so
+            // a pickup isn't given away.
+            for (let b = 0; b <= beats; b++) {
+                const isBar = downbeatShown && (b - s.pickup) % bar === 0 && b >= s.pickup;
+                ctx.strokeStyle = isBar ? '#6b7280' : '#eef0f3';
+                ctx.lineWidth = isBar ? 1.5 : 1;
+                ctx.beginPath(); ctx.moveTo(Math.round(x(b)) + 0.5, 0); ctx.lineTo(Math.round(x(b)) + 0.5, H); ctx.stroke();
+                if (isBar) {
+                    ctx.fillStyle = '#6b7280'; ctx.font = '10px system-ui'; ctx.textBaseline = 'top';
+                    ctx.fillText(String((b - s.pickup) / bar + 1), x(b) + 3, 2);
+                }
+            }
+
+            // Notes.
+            for (const [p, st, len] of s.notes) {
+                const nx = x(st) + 1, nw = Math.max(x(st + len) - x(st) - 2, 3);
+                const ny = y(p) + 1, nh = Math.max(rowH - 2, 2);
+                const active = playhead !== null && playhead >= st && playhead < st + len;
+                ctx.fillStyle = active ? '#1d4ed8' : '#2563eb';
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(nx, ny, nw, nh, Math.min(3, nh / 2)); else ctx.rect(nx, ny, nw, nh);
+                ctx.fill();
+                if (active) { ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 2; ctx.stroke(); }
+            }
+
+            if (playhead !== null) {
+                ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(x(playhead), 0); ctx.lineTo(x(playhead), H); ctx.stroke();
+            }
+
+            canvas.dataset.notes = s.notes.length;
+            canvas.dataset.barlines = downbeatShown ? 'shown' : 'hidden';
+        }
+        window.addEventListener('resize', () => { if (!$('quiz').hidden) drawRoll(); });
+
+        // ---- Synth (hint 3) ------------------------------------------------------
+        let audioCtx = null, voices = [], rafId = 0;
+
+        function playSynth() {
+            stopSynth();
+            const s = song();
+            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            audioCtx.resume();
+            const spb = 60 / s.bpm, t0 = audioCtx.currentTime + 0.1;
+            const master = audioCtx.createGain();
+            master.gain.value = 0.25;
+            master.connect(audioCtx.destination);
+            for (const [p, st, len] of s.notes) {
+                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.value = 440 * Math.pow(2, (p - 69) / 12);
+                const on = t0 + st * spb, off = on + Math.max(len * spb * 0.9, 0.06);
+                g.gain.setValueAtTime(0, on);
+                g.gain.linearRampToValueAtTime(1, on + 0.01);
+                g.gain.setTargetAtTime(0, off - 0.03, 0.02);
+                osc.connect(g).connect(master);
+                osc.start(on); osc.stop(off + 0.1);
+                voices.push(osc);
+            }
+            voices.master = master;
+            const total = Math.max(...s.notes.map(n => n[1] + n[2]));
+            $('play-btn').textContent = 'Stop';
+            const tick = () => {
+                const b = (audioCtx.currentTime - t0) / spb;
+                if (b > total) { stopSynth(); return; }
+                playhead = Math.max(b, 0); drawRoll();
+                rafId = requestAnimationFrame(tick);
+            };
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function stopSynth() {
+            cancelAnimationFrame(rafId);
+            for (const v of voices) { try { v.stop(); } catch {} }
+            if (voices.master) voices.master.disconnect();
+            voices = [];
+            const wasPlaying = playhead !== null;
+            playhead = null;
+            $('play-btn').textContent = 'Play melody';
+            if (wasPlaying && !$('quiz').hidden) drawRoll();
+        }
+
+        // ---- Wiring --------------------------------------------------------------
+        $('guess-btn').addEventListener('click', submitGuess);
+        // preventDefault: otherwise the same Enter press activates "Next song", which
+        // takes focus when a correct guess reveals the answer, and skips the reveal.
+        $('guess-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); submitGuess(); }
+        });
+        $('hint-btn').addEventListener('click', takeHint);
+        $('play-btn').addEventListener('click', () => (voices.length ? stopSynth() : playSynth()));
+        $('giveup-btn').addEventListener('click', () => reveal(0));
+        $('next-btn').addEventListener('click', next);
+        $('again-btn').addEventListener('click', startGame);
+
+        startGame();
+    </script>
+</body>
+</html>
