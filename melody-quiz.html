@@ -67,6 +67,7 @@
         }
         .player-wrap.spotify { aspect-ratio: auto; height: 152px; background: none; }
         .player-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .reveal-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
         .next-row { margin-top: 1rem; }
 
         /* Summary */
@@ -83,7 +84,7 @@
     <header>
         <div>
             <h1>Name That Melody</h1>
-            <p class="subtitle">Guess the song from a picture of its melody. Silent until you ask for help; the answer reveal plays the real song from YouTube.</p>
+            <p class="subtitle">Guess the song from a picture of its melody. Silent until you ask for help; the reveal plays the tune, and you can watch the original on YouTube.</p>
         </div>
         <a class="private-link" href="/">← Tools</a>
     </header>
@@ -116,7 +117,11 @@
             <h2>It's…</h2>
             <div class="answer-title" id="answer-title"></div>
             <div class="answer-meta"><span id="answer-meta"></span> · <span id="answer-points" class="points"></span></div>
-            <div id="player" class="player-wrap"></div>
+            <div class="reveal-actions">
+                <button id="replay-btn" class="ghost-btn">Play melody</button>
+                <button id="watch-btn" class="ghost-btn">Watch the original on YouTube</button>
+            </div>
+            <div id="player" class="player-wrap" hidden></div>
             <div class="next-row"><button id="next-btn" class="primary-btn">Next song →</button></div>
         </div>
     </section>
@@ -347,10 +352,17 @@
             const p = $('answer-points');
             p.textContent = points ? `+${points} point${points === 1 ? '' : 's'}` : 'no points';
             p.className = 'points' + (points ? '' : ' zero');
-            embedSong(s);
-            downbeatShown = true; drawRoll();
+            // The reveal plays the synth melody; the real recording is opt-in, so
+            // nothing third-party loads unless the player asks for it.
+            $('player').innerHTML = ''; $('player').hidden = true;
+            const source = s.yt ? 'YouTube' : s.spotify ? 'Spotify' : null;
+            $('watch-btn').hidden = !source;
+            $('watch-btn').textContent = s.yt ? 'Watch the original on YouTube' : 'Listen to the original on Spotify';
+            downbeatShown = true;
             $('next-btn').textContent = idx + 1 < order.length ? 'Next song →' : 'See final score →';
             $('reveal').hidden = false;
+            drawRoll();
+            playSynth();
             $('next-btn').focus();
         }
 
@@ -372,9 +384,17 @@
                 f.title = `${s.title} on Spotify`;
             } else return;
             wrap.replaceChildren(f);
+            wrap.hidden = false;
+        }
+
+        function watchOriginal() {
+            stopSynth();
+            embedSong(song());
+            $('watch-btn').hidden = true;
         }
 
         function next() {
+            stopSynth();
             $('player').innerHTML = '';   // stop the video
             idx++;
             if (idx < order.length) showQuestion();
@@ -504,7 +524,7 @@
             }
             voices.master = master;
             const total = Math.max(...s.notes.map(n => n[1] + n[2]));
-            $('play-btn').textContent = 'Stop';
+            setSynthLabels(true);
             const tick = () => {
                 const b = (audioCtx.currentTime - t0) / spb;
                 if (b > total) { stopSynth(); return; }
@@ -514,6 +534,11 @@
             rafId = requestAnimationFrame(tick);
         }
 
+        function setSynthLabels(playing) {
+            $('play-btn').textContent = playing ? 'Stop' : 'Play melody';
+            $('replay-btn').textContent = playing ? 'Stop' : 'Play melody';
+        }
+
         function stopSynth() {
             cancelAnimationFrame(rafId);
             for (const v of voices) { try { v.stop(); } catch {} }
@@ -521,7 +546,7 @@
             voices = [];
             const wasPlaying = playhead !== null;
             playhead = null;
-            $('play-btn').textContent = 'Play melody';
+            setSynthLabels(false);
             if (wasPlaying && !$('quiz').hidden) drawRoll();
         }
 
@@ -534,6 +559,8 @@
         });
         $('hint-btn').addEventListener('click', takeHint);
         $('play-btn').addEventListener('click', () => (voices.length ? stopSynth() : playSynth()));
+        $('replay-btn').addEventListener('click', () => (voices.length ? stopSynth() : playSynth()));
+        $('watch-btn').addEventListener('click', watchOriginal);
         $('giveup-btn').addEventListener('click', () => reveal(0));
         $('next-btn').addEventListener('click', next);
         $('again-btn').addEventListener('click', startGame);

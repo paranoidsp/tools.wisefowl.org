@@ -29,7 +29,7 @@ test('a wrong guess keeps the question open', async ({ page }) => {
   await expect(page.locator('#reveal')).toBeHidden();
 });
 
-test('a correct guess (with a typo) scores full points and embeds the song', async ({ page }) => {
+test('a correct guess (with a typo) scores full points, plays the melody, and embeds the song on request', async ({ page }) => {
   await open(page);
   await page.fill('#guess-input', 'seven nation armi');
   await page.click('#guess-btn');
@@ -37,7 +37,18 @@ test('a correct guess (with a typo) scores full points and embeds the song', asy
   await expect(page.locator('#answer-title')).toHaveText('Seven Nation Army');
   await expect(page.locator('#answer-points')).toHaveText('+4 points');
   await expect(page.locator('#score')).toHaveText('4');
+  // The reveal plays the synth melody; the video only loads when asked for.
+  await expect(page.locator('#replay-btn')).toHaveText('Stop');
+  await expect(page.locator('#player iframe')).toHaveCount(0);
+  await expect(page.locator('#player')).toBeHidden();
+  await page.click('#watch-btn');
+  await expect(page.locator('#replay-btn')).toHaveText('Play melody');
+  await expect(page.locator('#watch-btn')).toBeHidden();
+  await expect(page.locator('#player')).toBeVisible();
   await expect(page.locator('#player iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/0J2QdDbelmY/);
+  // Replaying the melody is still possible after the video is open.
+  await page.click('#replay-btn');
+  await expect(page.locator('#replay-btn')).toHaveText('Stop');
 });
 
 test('hints arrive in order and cost a point each', async ({ page }) => {
