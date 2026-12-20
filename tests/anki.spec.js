@@ -219,6 +219,21 @@ test('library “online” deck imports by URL (GitHub raw)', async ({ page }) =
   await expect(page.locator('#import-status')).toContainText('updated 3');
 });
 
+test('a slow library import does not take over the page you moved to', async ({ page }) => {
+  await page.route(/raw\.githubusercontent\.com\//, async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(FX, 'legacy.apkg')) });
+  });
+  await open(page);
+  await page.click('.lib-add[data-lib="ptms"]');
+  await page.goto('/anki/#/sync');
+  await expect(page.locator('#s-on')).toBeVisible();
+  await expect(page.locator('#toast')).toContainText('Added');
+  await page.waitForTimeout(500);
+  await expect(page.locator('#s-on')).toBeVisible();
+  await expect(page.locator('table.decks')).toHaveCount(0);
+});
+
 test('cloud sync is opt-in, encrypted, and carries progress to another device', async ({ browser }) => {
   // In-memory KV behind the real Pages Function.
   const { onRequest } = await import(path.join(__dirname, '../functions/api/anki-sync.js'));
