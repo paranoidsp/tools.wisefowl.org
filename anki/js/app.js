@@ -148,7 +148,7 @@ async function addFromLibrary(id, btn) {
     const r = await fmt.importUrl(new URL(l.url, location.href).href, { source: l.link || l.url, onProgress: (m) => btn && (btn.textContent = m) });
     for (const d of r.decks) await db.put('decks', { ...d, libraryId: id });
     toast(`Added “${l.name}”: ${r.added} notes, ${r.cards} cards.`);
-    if (btn) home();
+    if (btn && location.hash.replace(/^#\/?/, "") === "") home();
     return r;
   } catch (e) {
     toast(e.message, 'error');
