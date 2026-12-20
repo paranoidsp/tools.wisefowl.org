@@ -1,0 +1,587 @@
+{
+ "format": "wisefowl-deck",
+ "name": "Statistics & Probability",
+ "desc": "Core statistics and probability: distributions, limit theorems, estimation, testing, regression and Bayes. Built for Wisefowl Tools.",
+ "notes": [
+  {
+   "type": "cloze",
+   "text": "Sample variance divides by {{c1::\\(n-1\\)}} instead of \\(n\\) — {{c2::Bessel’s correction}} — to make it {{c3::an unbiased estimator of \\(\\sigma^2\\)}}.",
+   "extra": "One degree of freedom is used up estimating the mean from the same data.",
+   "tags": [
+    "descriptive",
+    "estimation"
+   ],
+   "guid": "wf-stat-001"
+  },
+  {
+   "type": "basic",
+   "front": "In a right-skewed distribution, how are the mean and median ordered?",
+   "back": "Mean <b>&gt;</b> median (the long right tail pulls the mean up). Typical example: income.",
+   "tags": [
+    "descriptive"
+   ],
+   "guid": "wf-stat-002"
+  },
+  {
+   "type": "cloze",
+   "text": "Tukey’s outlier rule flags points below {{c1::\\(Q_1 - 1.5\\,\\text{IQR}\\)}} or above {{c1::\\(Q_3 + 1.5\\,\\text{IQR}\\)}}, where IQR = {{c2::\\(Q_3 - Q_1\\)}}.",
+   "extra": "",
+   "tags": [
+    "descriptive",
+    "robust"
+   ],
+   "guid": "wf-stat-003"
+  },
+  {
+   "type": "basic",
+   "front": "Why is the median called “robust”?",
+   "back": "Its breakdown point is 50%: you can corrupt almost half the data arbitrarily without moving it arbitrarily far. The mean’s breakdown point is 0, since one wild value can move it anywhere.",
+   "tags": [
+    "descriptive",
+    "robust"
+   ],
+   "guid": "wf-stat-004"
+  },
+  {
+   "type": "cloze",
+   "text": "Standardizing: \\(z = {{c1::\\dfrac{x-\\mu}{\\sigma} }}\\) measures {{c2::how many standard deviations \\(x\\) lies from the mean}}.",
+   "extra": "",
+   "tags": [
+    "descriptive",
+    "normal"
+   ],
+   "guid": "wf-stat-005"
+  },
+  {
+   "type": "cloze",
+   "text": "Bayes’ theorem: \\(P(A\\mid B) = {{c1::\\dfrac{P(B\\mid A)\\,P(A)}{P(B)} }}\\).",
+   "extra": "Posterior ∝ likelihood × prior.",
+   "tags": [
+    "probability",
+    "bayes"
+   ],
+   "guid": "wf-stat-006"
+  },
+  {
+   "type": "cloze",
+   "text": "Law of total probability: \\(P(B) = {{c1::\\sum_i P(B\\mid A_i)\\,P(A_i)}}\\) for a partition \\(\\{A_i\\}\\).",
+   "extra": "",
+   "tags": [
+    "probability"
+   ],
+   "guid": "wf-stat-007"
+  },
+  {
+   "type": "cloze",
+   "text": "Law of total expectation (Adam’s law): \\(E[X] = {{c1::E\\big[E[X\\mid Y]\\big]}}\\).",
+   "extra": "",
+   "tags": [
+    "probability",
+    "expectation"
+   ],
+   "guid": "wf-stat-008"
+  },
+  {
+   "type": "cloze",
+   "text": "Law of total variance (Eve’s law): \\(\\operatorname{Var}(X) = {{c1::E[\\operatorname{Var}(X\\mid Y)]}} + {{c2::\\operatorname{Var}(E[X\\mid Y])}}\\).",
+   "extra": "“Within-group” plus “between-group” variance.",
+   "tags": [
+    "probability",
+    "variance"
+   ],
+   "guid": "wf-stat-009"
+  },
+  {
+   "type": "basic",
+   "front": "Does linearity of expectation \\(E[X+Y]=E[X]+E[Y]\\) require independence?",
+   "back": "<b>No.</b> It always holds, and that is what makes indicator-variable tricks work.",
+   "tags": [
+    "probability",
+    "expectation"
+   ],
+   "guid": "wf-stat-010"
+  },
+  {
+   "type": "cloze",
+   "text": "\\(\\operatorname{Var}(aX+b) = {{c1::a^2\\operatorname{Var}(X)}}\\)",
+   "extra": "Shifting doesn’t change spread; scaling multiplies it by \\(a^2\\).",
+   "tags": [
+    "probability",
+    "variance"
+   ],
+   "guid": "wf-stat-011"
+  },
+  {
+   "type": "cloze",
+   "text": "\\(\\operatorname{Var}(X+Y) = \\operatorname{Var}X + \\operatorname{Var}Y + {{c1::2\\operatorname{Cov}(X,Y)}}\\)",
+   "extra": "The covariance term vanishes when \\(X,Y\\) are uncorrelated.",
+   "tags": [
+    "probability",
+    "variance"
+   ],
+   "guid": "wf-stat-012"
+  },
+  {
+   "type": "cloze",
+   "text": "Correlation: \\(\\rho_{XY} = {{c1::\\dfrac{\\operatorname{Cov}(X,Y)}{\\sigma_X\\,\\sigma_Y} }}\\), always in {{c2::\\([-1, 1]\\)}}.",
+   "extra": "Bounded by Cauchy–Schwarz.",
+   "tags": [
+    "probability",
+    "correlation"
+   ],
+   "guid": "wf-stat-013"
+  },
+  {
+   "type": "basic",
+   "front": "Give an example of two variables that are uncorrelated but <b>not</b> independent.",
+   "back": "\\(X \\sim N(0,1)\\), \\(Y = X^2\\): \\(\\operatorname{Cov}(X,Y) = E[X^3] = 0\\), yet \\(Y\\) is a function of \\(X\\). Correlation only measures <em>linear</em> association.",
+   "tags": [
+    "probability",
+    "correlation"
+   ],
+   "guid": "wf-stat-014"
+  },
+  {
+   "type": "cloze",
+   "text": "Chebyshev’s inequality: \\(P(|X-\\mu| \\ge k\\sigma) \\le {{c1::\\dfrac{1}{k^2} }}\\) — for {{c2::any distribution with finite variance}}.",
+   "extra": "",
+   "tags": [
+    "probability",
+    "inequalities"
+   ],
+   "guid": "wf-stat-015"
+  },
+  {
+   "type": "cloze",
+   "text": "Markov’s inequality: for \\(X \\ge 0\\), \\(P(X \\ge a) \\le {{c1::\\dfrac{E[X]}{a} }}\\).",
+   "extra": "",
+   "tags": [
+    "probability",
+    "inequalities"
+   ],
+   "guid": "wf-stat-016"
+  },
+  {
+   "type": "cloze",
+   "text": "Jensen’s inequality: for convex \\(g\\), \\({{c1::g(E[X]) \\le E[g(X)]}}\\).",
+   "extra": "E.g. \\(E[X^2] \\ge (E[X])^2\\), which is why variance is never negative.",
+   "tags": [
+    "probability",
+    "inequalities"
+   ],
+   "guid": "wf-stat-017"
+  },
+  {
+   "type": "cloze",
+   "text": "Binomial\\((n,p)\\): mean {{c1::\\(np\\)}}, variance {{c2::\\(np(1-p)\\)}}.",
+   "extra": "",
+   "tags": [
+    "distributions",
+    "discrete"
+   ],
+   "guid": "wf-stat-018"
+  },
+  {
+   "type": "cloze",
+   "text": "Poisson\\((\\lambda)\\): mean {{c1::\\(\\lambda\\)}}, variance {{c1::\\(\\lambda\\)}}. It approximates Binomial\\((n,p)\\) when {{c2::\\(n\\) is large and \\(p\\) small, with \\(\\lambda = np\\)}}.",
+   "extra": "",
+   "tags": [
+    "distributions",
+    "discrete"
+   ],
+   "guid": "wf-stat-019"
+  },
+  {
+   "type": "cloze",
+   "text": "Geometric\\((p)\\) (trials until first success): mean {{c1::\\(1/p\\)}}, variance {{c2::\\((1-p)/p^2\\)}}.",
+   "extra": "",
+   "tags": [
+    "distributions",
+    "discrete"
+   ],
+   "guid": "wf-stat-020"
+  },
+  {
+   "type": "basic",
+   "front": "When do you use the hypergeometric distribution instead of the binomial?",
+   "back": "When sampling <b>without replacement</b> from a finite population (e.g. drawing cards), so trials aren’t independent. It approaches the binomial when the population is much larger than the sample.",
+   "tags": [
+    "distributions",
+    "discrete"
+   ],
+   "guid": "wf-stat-021"
+  },
+  {
+   "type": "cloze",
+   "text": "Exponential\\((\\lambda)\\): mean {{c1::\\(1/\\lambda\\)}}, variance {{c2::\\(1/\\lambda^2\\)}}; it is the only continuous distribution that is {{c3::memoryless}}.",
+   "extra": "\\(P(X > s+t \\mid X > s) = P(X > t)\\).",
+   "tags": [
+    "distributions",
+    "continuous"
+   ],
+   "guid": "wf-stat-022"
+  },
+  {
+   "type": "cloze",
+   "text": "Uniform\\((a,b)\\): mean {{c1::\\(\\tfrac{a+b}{2}\\)}}, variance {{c2::\\(\\tfrac{(b-a)^2}{12}\\)}}.",
+   "extra": "",
+   "tags": [
+    "distributions",
+    "continuous"
+   ],
+   "guid": "wf-stat-023"
+  },
+  {
+   "type": "cloze",
+   "text": "Normal rule of thumb: about {{c1::68%}} within 1σ, {{c2::95%}} within 2σ, {{c3::99.7%}} within 3σ.",
+   "extra": "Exact 95% two-sided critical value: 1.96.",
+   "tags": [
+    "distributions",
+    "normal"
+   ],
+   "guid": "wf-stat-024"
+  },
+  {
+   "type": "cloze",
+   "text": "If \\(X \\sim N(\\mu_1,\\sigma_1^2)\\) and \\(Y \\sim N(\\mu_2,\\sigma_2^2)\\) are independent, \\(X+Y \\sim {{c1::N(\\mu_1+\\mu_2,\\ \\sigma_1^2+\\sigma_2^2)}}\\).",
+   "extra": "Variances add, not standard deviations.",
+   "tags": [
+    "distributions",
+    "normal"
+   ],
+   "guid": "wf-stat-025"
+  },
+  {
+   "type": "cloze",
+   "text": "The sum of \\(k\\) squared independent standard normals has a {{c1::chi-squared}} distribution with {{c2::\\(k\\)}} degrees of freedom.",
+   "extra": "",
+   "tags": [
+    "distributions"
+   ],
+   "guid": "wf-stat-026"
+  },
+  {
+   "type": "cloze",
+   "text": "The sum of \\(n\\) independent Exponential\\((\\lambda)\\) variables is {{c1::Gamma\\((n, \\lambda)\\)}}.",
+   "extra": "Waiting time to the \\(n\\)-th event of a Poisson process.",
+   "tags": [
+    "distributions",
+    "continuous"
+   ],
+   "guid": "wf-stat-027"
+  },
+  {
+   "type": "basic",
+   "front": "In a Poisson process with rate \\(\\lambda\\), how are the counts and the gaps between events distributed?",
+   "back": "Counts in an interval of length \\(t\\) are Poisson\\((\\lambda t)\\); gaps are i.i.d. Exponential\\((\\lambda)\\).",
+   "tags": [
+    "distributions",
+    "processes"
+   ],
+   "guid": "wf-stat-028"
+  },
+  {
+   "type": "basic",
+   "front": "If \\(\\log X\\) is normal, what is \\(X\\), and where does it show up?",
+   "back": "<b>Log-normal.</b> Products of many positive independent factors (by the CLT on the logs): incomes, stock prices, particle sizes.",
+   "tags": [
+    "distributions",
+    "continuous"
+   ],
+   "guid": "wf-stat-029"
+  },
+  {
+   "type": "cloze",
+   "text": "Moment generating function: \\(M_X(t) = {{c1::E[e^{tX}]}}\\). For independent \\(X,Y\\): \\(M_{X+Y}(t) = {{c2::M_X(t)\\,M_Y(t)}}\\).",
+   "extra": "",
+   "tags": [
+    "distributions",
+    "mgf"
+   ],
+   "guid": "wf-stat-030"
+  },
+  {
+   "type": "basic",
+   "front": "State the <b>Central Limit Theorem</b>.",
+   "back": "For i.i.d. \\(X_i\\) with mean \\(\\mu\\) and finite variance \\(\\sigma^2\\): \\(\\dfrac{\\bar X_n - \\mu}{\\sigma/\\sqrt n} \\xrightarrow{d} N(0,1)\\). Sample means are approximately normal whatever the shape of the population.",
+   "tags": [
+    "limit-theorems"
+   ],
+   "guid": "wf-stat-031"
+  },
+  {
+   "type": "basic",
+   "front": "State the <b>(weak) Law of Large Numbers</b>.",
+   "back": "For i.i.d. \\(X_i\\) with mean \\(\\mu\\), \\(\\bar X_n \\to \\mu\\) in probability: sample averages converge to the expectation.",
+   "tags": [
+    "limit-theorems"
+   ],
+   "guid": "wf-stat-032"
+  },
+  {
+   "type": "cloze",
+   "text": "The standard error of the sample mean is {{c1::\\(\\sigma/\\sqrt{n}\\)}}, so halving the margin of error needs {{c2::4×}} the sample size.",
+   "extra": "",
+   "tags": [
+    "limit-theorems",
+    "sampling"
+   ],
+   "guid": "wf-stat-033"
+  },
+  {
+   "type": "basic",
+   "front": "Rough 95% margin of error for a poll proportion with \\(n\\) respondents?",
+   "back": "About \\(1/\\sqrt n\\) at worst (\\(p = 0.5\\)): \\(1.96\\sqrt{0.25/n} \\approx 0.98/\\sqrt n\\). For n = 1000 that is ±3.1%.",
+   "tags": [
+    "sampling"
+   ],
+   "guid": "wf-stat-034"
+  },
+  {
+   "type": "cloze",
+   "text": "Delta method: \\(\\operatorname{Var}\\big(g(\\bar X)\\big) \\approx {{c1::g'(\\mu)^2\\,\\dfrac{\\sigma^2}{n} }}\\).",
+   "extra": "First-order Taylor expansion around \\(\\mu\\).",
+   "tags": [
+    "limit-theorems",
+    "estimation"
+   ],
+   "guid": "wf-stat-035"
+  },
+  {
+   "type": "basic",
+   "front": "What is a <b>maximum likelihood estimator</b>?",
+   "back": "The parameter value that maximizes the likelihood \\(L(\\theta) = \\prod_i f(x_i\\mid\\theta)\\) of the observed data (in practice the log-likelihood).",
+   "tags": [
+    "estimation",
+    "mle"
+   ],
+   "guid": "wf-stat-036"
+  },
+  {
+   "type": "cloze",
+   "text": "MLE of \\(p\\) for Bernoulli data: {{c1::the sample proportion \\(\\bar x\\)}}. The MLE of a normal variance divides by {{c2::\\(n\\)}}, so it is {{c3::biased (low)}}.",
+   "extra": "",
+   "tags": [
+    "estimation",
+    "mle"
+   ],
+   "guid": "wf-stat-037"
+  },
+  {
+   "type": "cloze",
+   "text": "Bias–variance decomposition: \\(\\text{MSE}(\\hat\\theta) = {{c1::\\operatorname{Var}(\\hat\\theta)}} + {{c2::\\operatorname{Bias}(\\hat\\theta)^2}}\\).",
+   "extra": "A little bias can buy a big variance reduction (shrinkage, regularization).",
+   "tags": [
+    "estimation"
+   ],
+   "guid": "wf-stat-038"
+  },
+  {
+   "type": "basic",
+   "front": "What does it mean for an estimator to be <b>consistent</b>?",
+   "back": "It converges in probability to the true parameter as \\(n \\to \\infty\\). Unbiasedness is a different property; neither implies the other.",
+   "tags": [
+    "estimation"
+   ],
+   "guid": "wf-stat-039"
+  },
+  {
+   "type": "cloze",
+   "text": "Cramér–Rao bound: any unbiased estimator has \\(\\operatorname{Var}(\\hat\\theta) \\ge {{c1::\\dfrac{1}{n\\,I(\\theta)} }}\\), where \\(I\\) is the {{c2::Fisher information}}.",
+   "extra": "",
+   "tags": [
+    "estimation"
+   ],
+   "guid": "wf-stat-040"
+  },
+  {
+   "type": "basic",
+   "front": "What is the <b>bootstrap</b>?",
+   "back": "Estimate the sampling distribution of a statistic by recomputing it on many resamples (with replacement, same size) of the observed data. Use the spread for standard errors and confidence intervals.",
+   "tags": [
+    "estimation",
+    "resampling"
+   ],
+   "guid": "wf-stat-041"
+  },
+  {
+   "type": "basic",
+   "front": "What exactly is a <b>p-value</b>?",
+   "back": "The probability, <em>assuming the null hypothesis is true</em>, of a test statistic at least as extreme as the one observed. It is <b>not</b> the probability that the null is true.",
+   "tags": [
+    "testing"
+   ],
+   "guid": "wf-stat-042"
+  },
+  {
+   "type": "cloze",
+   "text": "A Type I error is {{c1::rejecting a true null}} (rate {{c2::\\(\\alpha\\)}}); a Type II error is {{c3::failing to reject a false null}} (rate \\(\\beta\\)). Power = {{c4::\\(1-\\beta\\)}}.",
+   "extra": "",
+   "tags": [
+    "testing"
+   ],
+   "guid": "wf-stat-043"
+  },
+  {
+   "type": "basic",
+   "front": "How do you correctly interpret a 95% confidence interval?",
+   "back": "The <em>procedure</em> captures the true parameter in 95% of repeated samples. For any one computed interval the parameter is either in it or not; a Bayesian credible interval is the one with a direct probability reading.",
+   "tags": [
+    "testing",
+    "intervals"
+   ],
+   "guid": "wf-stat-044"
+  },
+  {
+   "type": "basic",
+   "front": "When do you use a <b>t-test</b> instead of a z-test?",
+   "back": "When the population σ is unknown and estimated from the sample, especially for small n. Use the t-distribution with \\(n-1\\) degrees of freedom (one-sample case); it has heavier tails than the normal.",
+   "tags": [
+    "testing"
+   ],
+   "guid": "wf-stat-045"
+  },
+  {
+   "type": "cloze",
+   "text": "A chi-squared test of independence on an \\(r \\times c\\) table has {{c1::\\((r-1)(c-1)\\)}} degrees of freedom.",
+   "extra": "",
+   "tags": [
+    "testing",
+    "categorical"
+   ],
+   "guid": "wf-stat-046"
+  },
+  {
+   "type": "cloze",
+   "text": "Bonferroni correction for \\(m\\) tests: test each at {{c1::\\(\\alpha/m\\)}} to control the {{c2::family-wise error rate}}. Benjamini–Hochberg instead controls the {{c3::false discovery rate}}.",
+   "extra": "",
+   "tags": [
+    "testing",
+    "multiple-comparisons"
+   ],
+   "guid": "wf-stat-047"
+  },
+  {
+   "type": "basic",
+   "front": "Statistical vs practical significance?",
+   "back": "With a large n, a tiny, unimportant effect can be “significant”. Report effect sizes (e.g. Cohen’s d) and confidence intervals, not just p-values.",
+   "tags": [
+    "testing"
+   ],
+   "guid": "wf-stat-048"
+  },
+  {
+   "type": "basic",
+   "front": "What is a <b>permutation test</b>?",
+   "back": "Shuffle the group labels many times and recompute the statistic each time to build its null distribution. It needs no distributional assumptions, only exchangeability under the null.",
+   "tags": [
+    "testing",
+    "resampling"
+   ],
+   "guid": "wf-stat-049"
+  },
+  {
+   "type": "basic",
+   "front": "Wilks’ theorem (likelihood ratio test)?",
+   "back": "Under the null and regularity conditions, \\(-2\\log\\Lambda \\xrightarrow{d} \\chi^2_k\\), where \\(k\\) is the number of parameters constrained by the null.",
+   "tags": [
+    "testing",
+    "mle"
+   ],
+   "guid": "wf-stat-050"
+  },
+  {
+   "type": "cloze",
+   "text": "Simple linear regression (OLS): slope \\(\\hat\\beta_1 = {{c1::\\dfrac{\\operatorname{Cov}(x,y)}{\\operatorname{Var}(x)} }}\\), intercept \\(\\hat\\beta_0 = {{c2::\\bar y - \\hat\\beta_1 \\bar x}}\\).",
+   "extra": "The fitted line passes through \\((\\bar x, \\bar y)\\).",
+   "tags": [
+    "regression"
+   ],
+   "guid": "wf-stat-051"
+  },
+  {
+   "type": "cloze",
+   "text": "\\(R^2\\) is {{c1::the fraction of variance in \\(y\\) explained by the model}}; in simple regression it equals {{c2::\\(r^2\\), the squared correlation}}.",
+   "extra": "",
+   "tags": [
+    "regression"
+   ],
+   "guid": "wf-stat-052"
+  },
+  {
+   "type": "basic",
+   "front": "Gauss–Markov theorem?",
+   "back": "Under linearity, exogeneity (\\(E[\\varepsilon\\mid X]=0\\)), homoscedastic uncorrelated errors and full rank, OLS is <b>BLUE</b>: the best (lowest-variance) linear unbiased estimator. Normal errors are not required.",
+   "tags": [
+    "regression"
+   ],
+   "guid": "wf-stat-053"
+  },
+  {
+   "type": "basic",
+   "front": "What does multicollinearity do to a regression?",
+   "back": "Coefficients stay unbiased, but their standard errors inflate (VIF), so individual estimates are unstable and hard to interpret. Predictions can still be fine.",
+   "tags": [
+    "regression"
+   ],
+   "guid": "wf-stat-054"
+  },
+  {
+   "type": "basic",
+   "front": "What is <b>heteroscedasticity</b> and why does it matter?",
+   "back": "The error variance changes with \\(x\\). OLS stays unbiased, but the usual standard errors are wrong; use robust (White/HC) standard errors or weighted least squares.",
+   "tags": [
+    "regression"
+   ],
+   "guid": "wf-stat-055"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Regression to the mean</b>?",
+   "back": "Extreme measurements tend to be followed by less extreme ones when measurement involves noise. Example: the “Sports Illustrated cover jinx”. A naive before/after comparison can mistake this for a treatment effect.",
+   "tags": [
+    "regression",
+    "fallacies"
+   ],
+   "guid": "wf-stat-056"
+  },
+  {
+   "type": "basic",
+   "front": "Why use cross-validation?",
+   "back": "To estimate out-of-sample error and detect overfitting. In k-fold CV you train on k−1 folds, test on the held-out one, rotate and average.",
+   "tags": [
+    "modeling"
+   ],
+   "guid": "wf-stat-057"
+  },
+  {
+   "type": "cloze",
+   "text": "Beta–Binomial conjugacy: a Beta\\((a,b)\\) prior with \\(k\\) successes in \\(n\\) trials gives the posterior {{c1::Beta\\((a+k,\\ b+n-k)\\)}}.",
+   "extra": "The prior acts like \\(a\\) earlier successes and \\(b\\) earlier failures (pseudo-counts).",
+   "tags": [
+    "bayesian"
+   ],
+   "guid": "wf-stat-058"
+  },
+  {
+   "type": "basic",
+   "front": "Name two common <b>sampling biases</b>.",
+   "back": "<b>Survivorship bias</b>: you see only the units that made it (WWII bombers’ bullet holes). <b>Selection bias</b>: the sample differs systematically from the population (voluntary-response polls).",
+   "tags": [
+    "sampling",
+    "fallacies"
+   ],
+   "guid": "wf-stat-059"
+  },
+  {
+   "type": "basic",
+   "front": "Correlation vs causation — what are three ways a correlation can arise without \\(X\\) causing \\(Y\\)?",
+   "back": "<b>Confounding</b> (a common cause), <b>reverse causation</b> (\\(Y \\to X\\)), and <b>chance or selection</b> (including collider bias). Randomization breaks the first two.",
+   "tags": [
+    "causal",
+    "fallacies"
+   ],
+   "guid": "wf-stat-060"
+  }
+ ]
+}

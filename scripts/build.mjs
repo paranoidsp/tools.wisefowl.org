@@ -17,6 +17,8 @@ const DIST = join(ROOT, 'dist');
 const EXCLUDE = new Set([
   '.git', '.github', '.gitignore', '.claude', '.wrangler', '.node-version',
   'node_modules', 'dist', 'apps', 'tests', 'docs', 'scripts',
+  // Cloudflare Pages Functions are deployed from ./functions, not served as files.
+  'functions',
   'test-results', 'playwright-report', 'playwright.config.js',
   'package.json', 'package-lock.json',
 ]);

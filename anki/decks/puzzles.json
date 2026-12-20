@@ -1,0 +1,465 @@
+{
+ "format": "wisefowl-deck",
+ "name": "Puzzles & Brainteasers",
+ "desc": "Probability, logic and combinatorics puzzles, each with a worked answer. Built for Wisefowl Tools.",
+ "notes": [
+  {
+   "type": "basic",
+   "front": "<b>Monty Hall.</b> You pick 1 of 3 doors; one hides a car. The host, who knows where it is, opens another door showing a goat and offers a switch. Should you switch?",
+   "back": "Yes. Switching wins with probability \\(\\tfrac23\\); staying wins with \\(\\tfrac13\\).<br><small>Your first pick is right 1/3 of the time; the host’s reveal doesn’t change that, so the other closed door carries the remaining 2/3.</small>",
+   "tags": [
+    "probability",
+    "classic"
+   ],
+   "guid": "wf-puz-001"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Birthday problem.</b> How many people are needed for a better-than-even chance that two share a birthday?",
+   "back": "<b>23</b> (≈50.7%).<br><small>\\(P(\\text{all distinct}) = \\prod_{k=0}^{22}\\frac{365-k}{365} \\approx 0.493\\). With 70 people it is 99.9%.</small>",
+   "tags": [
+    "probability",
+    "classic"
+   ],
+   "guid": "wf-puz-002"
+  },
+  {
+   "type": "basic",
+   "front": "A family has two children and <b>at least one</b> is a boy. What is the probability both are boys?<br><small>And if instead the <b>older</b> one is a boy?</small>",
+   "back": "\\(\\tfrac13\\) (equally likely BB, BG, GB).<br>If the older is a boy: \\(\\tfrac12\\).",
+   "tags": [
+    "probability",
+    "conditional"
+   ],
+   "guid": "wf-puz-003"
+  },
+  {
+   "type": "basic",
+   "front": "Expected number of rolls of a fair die until the first 6?",
+   "back": "<b>6</b>. The count is geometric with \\(p=\\tfrac16\\), so \\(E = 1/p\\).",
+   "tags": [
+    "probability",
+    "expectation"
+   ],
+   "guid": "wf-puz-004"
+  },
+  {
+   "type": "basic",
+   "front": "Expected number of fair coin flips until you see <b>HH</b>? Until <b>HT</b>?",
+   "back": "HH: <b>6</b>. HT: <b>4</b>.<br><small>For HT, after the first H you just wait for a T (H’s don’t reset you). For HH, a T after an H sends you back to the start. Set up states: \\(e_0 = 1 + \\tfrac12 e_H + \\tfrac12 e_0\\), \\(e_H = 1 + \\tfrac12\\cdot 0 + \\tfrac12 e_0\\).</small>",
+   "tags": [
+    "probability",
+    "expectation",
+    "markov"
+   ],
+   "guid": "wf-puz-005"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Coupon collector.</b> Expected number of die rolls to see every face at least once?",
+   "back": "\\(6\\left(1+\\tfrac12+\\tfrac13+\\tfrac14+\\tfrac15+\\tfrac16\\right) = 14.7\\).<br><small>In general \\(n H_n \\approx n\\ln n\\): after \\(k\\) distinct faces, the wait for a new one is geometric with \\(p=(n-k)/n\\).</small>",
+   "tags": [
+    "probability",
+    "expectation",
+    "classic"
+   ],
+   "guid": "wf-puz-006"
+  },
+  {
+   "type": "basic",
+   "front": "A stick is broken at two uniformly random points. Probability the three pieces form a triangle?",
+   "back": "\\(\\tfrac14\\).<br><small>Each piece must be shorter than \\(\\tfrac12\\); that region is a quarter of the unit square’s ordered-cut triangle.</small>",
+   "tags": [
+    "probability",
+    "geometric"
+   ],
+   "guid": "wf-puz-007"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Two envelopes.</b> One holds twice the other. You open one and see $100. “The other has $50 or $200, average $125, so switch!” What’s wrong?",
+   "back": "The argument treats “the other envelope is double” and “half” as equally likely <em>for every amount</em>, which is impossible for any proper prior. Without peeking at a prior, switching gains nothing on average.",
+   "tags": [
+    "probability",
+    "paradox"
+   ],
+   "guid": "wf-puz-008"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Russian roulette.</b> A 6-chamber revolver has 2 bullets in <em>adjacent</em> chambers. The cylinder is spun and the first pull clicks empty. For the second pull, should you spin again or not?",
+   "back": "<b>Don’t spin.</b> Without spinning P(bullet) = \\(\\tfrac14\\) (only 1 of the 4 empty chambers is followed by a bullet); spinning gives \\(\\tfrac26=\\tfrac13\\).",
+   "tags": [
+    "probability",
+    "conditional",
+    "interview"
+   ],
+   "guid": "wf-puz-009"
+  },
+  {
+   "type": "basic",
+   "front": "Three ants sit at the corners of a triangle; each walks along a random edge. Probability that no two ants collide?",
+   "back": "\\(\\tfrac28 = \\tfrac14\\). Only “all clockwise” and “all counter-clockwise” avoid collisions.",
+   "tags": [
+    "probability",
+    "interview"
+   ],
+   "guid": "wf-puz-010"
+  },
+  {
+   "type": "basic",
+   "front": "Expected value of the <b>maximum</b> of two fair dice?",
+   "back": "\\(\\tfrac{161}{36} \\approx 4.47\\).<br><small>\\(P(\\max = k) = \\tfrac{2k-1}{36}\\), so \\(E=\\sum_k k\\tfrac{2k-1}{36}\\).</small>",
+   "tags": [
+    "probability",
+    "expectation"
+   ],
+   "guid": "wf-puz-011"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Bertrand’s paradox.</b> What is the probability that a “random chord” of a circle is longer than the side of the inscribed equilateral triangle?",
+   "back": "It depends on how the chord is chosen: \\(\\tfrac13\\) (random endpoints), \\(\\tfrac12\\) (random radius, random point on it), or \\(\\tfrac14\\) (random midpoint). “Random” must be defined.",
+   "tags": [
+    "probability",
+    "paradox",
+    "geometric"
+   ],
+   "guid": "wf-puz-012"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Gambler’s ruin.</b> In a fair game you win or lose $1 each round. Starting with \\(i\\) dollars, what is the probability of reaching \\(N\\) before going broke?",
+   "back": "\\(\\dfrac{i}{N}\\). <small>(A fair game is a martingale: \\(E[\\text{final}] = i = N\\cdot P(\\text{reach } N)\\).)</small>",
+   "tags": [
+    "probability",
+    "martingale"
+   ],
+   "guid": "wf-puz-013"
+  },
+  {
+   "type": "cloze",
+   "text": "A random permutation of \\(n\\) items has, on average, {{c1::exactly 1}} fixed point; the probability it has none (a derangement) tends to {{c2::\\(1/e \\approx 0.368\\)}}.",
+   "extra": "Linearity of expectation: each item is fixed with probability \\(1/n\\).",
+   "tags": [
+    "probability",
+    "expectation"
+   ],
+   "guid": "wf-puz-014"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Secretary problem.</b> Candidates arrive in random order; you must accept or reject each on the spot. Strategy to maximize the chance of hiring the very best?",
+   "back": "Reject the first \\(n/e \\approx 37\\%\\), then accept the first candidate better than all seen so far. Success probability \\(\\to 1/e \\approx 37\\%\\).",
+   "tags": [
+    "probability",
+    "optimal-stopping",
+    "classic"
+   ],
+   "guid": "wf-puz-015"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Bertrand’s box.</b> Boxes hold gold–gold, silver–silver and gold–silver coins. You pick a box at random and draw a gold coin. Probability the other coin in that box is gold?",
+   "back": "\\(\\tfrac23\\). There are three gold coins you could have drawn, and two of them are in the gold–gold box.",
+   "tags": [
+    "probability",
+    "conditional",
+    "paradox"
+   ],
+   "guid": "wf-puz-016"
+  },
+  {
+   "type": "basic",
+   "front": "A disease affects 1% of people. A test catches 99% of cases but has a 5% false-positive rate. You test positive. Probability you have it?",
+   "back": "About <b>17%</b>: \\(\\dfrac{0.01\\cdot0.99}{0.01\\cdot0.99 + 0.99\\cdot0.05} = \\dfrac{0.0099}{0.0594} = \\tfrac16\\).<br><small>The base rate dominates (base-rate fallacy).</small>",
+   "tags": [
+    "probability",
+    "bayes"
+   ],
+   "guid": "wf-puz-017"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Simpson’s paradox</b> — what is it?",
+   "back": "A trend that appears in every subgroup reverses (or vanishes) when the groups are combined, because group sizes differ and a confounder drives both. Classic case: Berkeley admissions in 1973, and kidney-stone treatments A vs B.",
+   "tags": [
+    "statistics",
+    "paradox"
+   ],
+   "guid": "wf-puz-018"
+  },
+  {
+   "type": "cloze",
+   "text": "The expected minimum of \\(n\\) independent Uniform(0,1) draws is {{c1::\\(\\tfrac{1}{n+1}\\)}}, and the expected maximum is {{c2::\\(\\tfrac{n}{n+1}\\)}}.",
+   "extra": "The \\(n\\) points split [0,1] into \\(n+1\\) gaps of equal expected length.",
+   "tags": [
+    "probability",
+    "expectation",
+    "order-statistics"
+   ],
+   "guid": "wf-puz-019"
+  },
+  {
+   "type": "basic",
+   "front": "Two friends each arrive uniformly at random within an hour and wait 15 minutes for the other. Probability they meet?",
+   "back": "\\(1-\\left(\\tfrac34\\right)^2 = \\tfrac{7}{16}\\).<br><small>In the unit square, they miss in two corner triangles of total area \\((3/4)^2\\).</small>",
+   "tags": [
+    "probability",
+    "geometric"
+   ],
+   "guid": "wf-puz-020"
+  },
+  {
+   "type": "basic",
+   "front": "Three points are chosen uniformly on a circle. Probability they all lie in some semicircle? (General \\(n\\)?)",
+   "back": "\\(\\tfrac34\\). For \\(n\\) points: \\(\\dfrac{n}{2^{n-1}}\\).",
+   "tags": [
+    "probability",
+    "geometric"
+   ],
+   "guid": "wf-puz-021"
+  },
+  {
+   "type": "basic",
+   "front": "<b>De Méré’s problem.</b> Which is more likely: at least one 6 in 4 rolls of a die, or at least one double-6 in 24 rolls of two dice?",
+   "back": "One 6 in 4 rolls: \\(1-(5/6)^4 \\approx 0.518\\). Double-6 in 24: \\(1-(35/36)^{24} \\approx 0.491\\). The first is better.",
+   "tags": [
+    "probability",
+    "classic",
+    "history"
+   ],
+   "guid": "wf-puz-022"
+  },
+  {
+   "type": "basic",
+   "front": "Cards are turned over from a shuffled deck. Expected number of cards turned up to and including the first ace?",
+   "back": "\\(\\dfrac{52+1}{4+1} = 10.6\\).<br><small>The 4 aces split the 48 other cards into 5 equal-expected gaps of 9.6.</small>",
+   "tags": [
+    "probability",
+    "expectation"
+   ],
+   "guid": "wf-puz-023"
+  },
+  {
+   "type": "cloze",
+   "text": "A simple symmetric random walk returns to its start with probability 1 in {{c1::one and two}} dimensions, but only about {{c2::34%}} of the time in three dimensions.",
+   "extra": "Pólya: “A drunk man will find his way home, but a drunk bird may get lost forever.”",
+   "tags": [
+    "probability",
+    "random-walk"
+   ],
+   "guid": "wf-puz-024"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Buffon’s needle.</b> A needle of length \\(\\ell\\) is dropped on a floor with parallel lines \\(d \\ge \\ell\\) apart. Probability it crosses a line?",
+   "back": "\\(\\dfrac{2\\ell}{\\pi d}\\) — which lets you estimate \\(\\pi\\) by dropping needles.",
+   "tags": [
+    "probability",
+    "geometric",
+    "classic"
+   ],
+   "guid": "wf-puz-025"
+  },
+  {
+   "type": "basic",
+   "front": "<b>St. Petersburg paradox.</b> A coin is flipped until heads; you win \\(2^k\\) dollars if that takes \\(k\\) flips. Expected payout? Why won’t anyone pay much to play?",
+   "back": "\\(\\sum_k 2^{-k} 2^k = \\infty\\). Yet the typical payout is small: resolutions invoke diminishing marginal utility (Bernoulli’s log utility) and the casino’s finite bankroll.",
+   "tags": [
+    "probability",
+    "paradox",
+    "expectation"
+   ],
+   "guid": "wf-puz-026"
+  },
+  {
+   "type": "basic",
+   "front": "Two ropes each take exactly 1 hour to burn, but burn unevenly. How do you measure 45 minutes?",
+   "back": "Light rope A at <b>both ends</b> and rope B at one end. When A is gone (30 min), light B’s other end; it finishes 15 minutes later.",
+   "tags": [
+    "logic",
+    "classic"
+   ],
+   "guid": "wf-puz-027"
+  },
+  {
+   "type": "basic",
+   "front": "Three switches outside a closed room control one bulb inside. You may enter the room once. How do you tell which switch is which?",
+   "back": "Turn switch 1 on for a few minutes, then off; turn switch 2 on; go in. Lit → 2. Off but warm → 1. Off and cold → 3.",
+   "tags": [
+    "logic",
+    "lateral"
+   ],
+   "guid": "wf-puz-028"
+  },
+  {
+   "type": "basic",
+   "front": "Eight identical-looking balls, one slightly heavier. Fewest weighings on a balance to find it?",
+   "back": "<b>Two.</b> Weigh 3 vs 3. If balanced, the heavy ball is among the other 2 — weigh them. If not, take the heavier 3 and weigh 1 vs 1.",
+   "tags": [
+    "logic",
+    "weighing"
+   ],
+   "guid": "wf-puz-029"
+  },
+  {
+   "type": "basic",
+   "front": "Twelve coins, one counterfeit that is heavier <em>or</em> lighter (unknown). How many weighings to find it and say which?",
+   "back": "<b>Three.</b> Each weighing has 3 outcomes, so 3 weighings distinguish \\(3^3=27 \\ge 24\\) possibilities (12 coins × heavy/light). Start with 4 vs 4.",
+   "tags": [
+    "logic",
+    "weighing"
+   ],
+   "guid": "wf-puz-030"
+  },
+  {
+   "type": "basic",
+   "front": "With a 3-litre and a 5-litre jug and a tap, measure exactly 4 litres.",
+   "back": "Fill 5 → pour into 3 (2 left in the 5). Empty the 3, pour the 2 in. Fill 5 again, top up the 3 (takes 1). <b>4</b> remain in the 5-litre jug.",
+   "tags": [
+    "logic",
+    "classic"
+   ],
+   "guid": "wf-puz-031"
+  },
+  {
+   "type": "basic",
+   "front": "Two doors, two guards: one always lies, one always tells the truth, and you don’t know which. One question to one guard to find the door to freedom?",
+   "back": "Ask: “Which door would the <em>other</em> guard say leads to freedom?” Then take the <b>other</b> door. Both guards point you to the wrong one.",
+   "tags": [
+    "logic",
+    "knights-knaves"
+   ],
+   "guid": "wf-puz-032"
+  },
+  {
+   "type": "basic",
+   "front": "Four people cross a bridge at night with one torch; at most two at a time, moving at the slower person’s pace. Times: 1, 2, 5 and 10 minutes. Fastest crossing?",
+   "back": "<b>17 minutes</b>: 1+2 cross (2), 1 returns (1), 5+10 cross (10), 2 returns (2), 1+2 cross (2).<br><small>Key insight: send the two slowest across together.</small>",
+   "tags": [
+    "logic",
+    "optimization"
+   ],
+   "guid": "wf-puz-033"
+  },
+  {
+   "type": "basic",
+   "front": "<b>100 doors.</b> All start closed. On pass \\(k\\) you toggle every \\(k\\)-th door, for \\(k = 1\\ldots100\\). Which doors end open?",
+   "back": "The <b>perfect squares</b> (1, 4, 9, …, 100): 10 doors. Only squares have an odd number of divisors.",
+   "tags": [
+    "logic",
+    "number-theory"
+   ],
+   "guid": "wf-puz-034"
+  },
+  {
+   "type": "basic",
+   "front": "1000 bottles of wine, one poisoned. Poison kills in exactly 24 hours. Fewest testers to find the poisoned bottle within 24 hours?",
+   "back": "<b>10</b>. Number the bottles in binary; tester \\(i\\) drinks from every bottle whose bit \\(i\\) is 1. The set of testers who die spells the bottle’s number (\\(2^{10}=1024\\)).",
+   "tags": [
+    "logic",
+    "information"
+   ],
+   "guid": "wf-puz-035"
+  },
+  {
+   "type": "basic",
+   "front": "100 prisoners stand in a line wearing red or black hats; each sees all hats in front. From the back, each calls out a colour. Best strategy?",
+   "back": "The last prisoner says “red” if he sees an odd number of red hats, else “black”. Everyone else can then deduce their own colour from that parity and the calls behind them. <b>99 are guaranteed</b>; the first has a 50% chance.",
+   "tags": [
+    "logic",
+    "parity",
+    "interview"
+   ],
+   "guid": "wf-puz-036"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Five pirates</b> split 100 gold coins. The most senior proposes a split; if at least half vote yes it passes, otherwise he walks the plank. Pirates are perfectly rational, greedy, and like walking people off planks. What does the senior pirate propose?",
+   "back": "He keeps <b>98</b> and gives 1 coin each to pirates #3 and #5 (counting himself as #1).<br><small>Work backwards from 2 pirates: #4 alone would keep all 100, so #3 and #5 prefer 1 coin now.</small>",
+   "tags": [
+    "logic",
+    "game-theory"
+   ],
+   "guid": "wf-puz-037"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Blue-eyed islanders.</b> 100 islanders have blue eyes; none can know their own colour. A visitor announces “at least one of you has blue eyes”. Anyone who learns they have blue eyes leaves that night. What happens?",
+   "back": "All 100 leave on the <b>100th night</b>. By induction: with \\(k\\) blue-eyed people, each waits \\(k-1\\) nights to see whether the others leave. The announcement created <em>common knowledge</em>, though everyone already knew the fact.",
+   "tags": [
+    "logic",
+    "common-knowledge"
+   ],
+   "guid": "wf-puz-038"
+  },
+  {
+   "type": "basic",
+   "front": "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much is the ball?",
+   "back": "<b>5 cents</b> (bat $1.05). The intuitive “10 cents” makes the difference only 90 cents.",
+   "tags": [
+    "logic",
+    "cognitive-reflection"
+   ],
+   "guid": "wf-puz-039"
+  },
+  {
+   "type": "basic",
+   "front": "Lily pads double in area every day and cover the lake on day 48. On what day did they cover half of it?",
+   "back": "<b>Day 47.</b>",
+   "tags": [
+    "logic",
+    "cognitive-reflection"
+   ],
+   "guid": "wf-puz-040"
+  },
+  {
+   "type": "basic",
+   "front": "What is the angle between a clock’s hour and minute hands at 3:15?",
+   "back": "<b>7.5°</b>. The minute hand is at 90°; the hour hand has moved a quarter of the way from 90° to 120°, to 97.5°.",
+   "tags": [
+    "logic",
+    "arithmetic"
+   ],
+   "guid": "wf-puz-041"
+  },
+  {
+   "type": "cloze",
+   "text": "In a room of \\(n\\) people where everyone shakes hands with everyone else once, there are {{c1::\\(\\binom{n}{2} = \\tfrac{n(n-1)}{2}\\)}} handshakes.",
+   "extra": "",
+   "tags": [
+    "combinatorics"
+   ],
+   "guid": "wf-puz-042"
+  },
+  {
+   "type": "basic",
+   "front": "How many ways can you arrange the letters of MISSISSIPPI?",
+   "back": "\\(\\dfrac{11!}{1!\\,4!\\,4!\\,2!} = 34{,}650\\).",
+   "tags": [
+    "combinatorics"
+   ],
+   "guid": "wf-puz-043"
+  },
+  {
+   "type": "basic",
+   "front": "In how many ways can you climb 10 stairs taking 1 or 2 steps at a time?",
+   "back": "<b>89</b>. It is the Fibonacci sequence: \\(f(n) = f(n-1) + f(n-2)\\), \\(f(1)=1\\), \\(f(2)=2\\).",
+   "tags": [
+    "combinatorics",
+    "recursion"
+   ],
+   "guid": "wf-puz-044"
+  },
+  {
+   "type": "basic",
+   "front": "<b>Stars and bars.</b> Number of ways to put \\(n\\) identical balls into \\(k\\) distinct boxes?",
+   "back": "\\(\\dbinom{n+k-1}{k-1}\\).",
+   "tags": [
+    "combinatorics"
+   ],
+   "guid": "wf-puz-045"
+  }
+ ]
+}
