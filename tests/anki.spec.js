@@ -112,6 +112,8 @@ test('add, edit and delete a note', async ({ page }) => {
   await expect(page.locator('#toast')).toHaveText('Saved');
   page.on('dialog', (d) => d.accept());
   await page.click('#e-del');
+  await expect(page.locator('#toast')).toHaveText('Deleted');
+  await page.waitForURL(/#\/browse\/\d+$/);
   await page.goto('/anki/#/browse/all');
   await expect(page.locator('#b-more')).toHaveText(`${PUZZLES + STATS} note(s)`);
 });
@@ -171,6 +173,7 @@ test('exported .apkg round-trips through the importer', async ({ page }) => {
   // Study one card so the "with progress" export has scheduling.
   await row(page, 'Puzzles').locator('a', { hasText: 'Study' }).click();
   await page.click('#reveal'); await page.click('.ease.e4');
+  await expect(page.locator('#c-new')).toHaveText('19'); // answer is saved before we navigate away
   await page.goto('/anki/');
   await row(page, 'Puzzles').locator('summary').click();
   await row(page, 'Puzzles').locator('a', { hasText: 'Options' }).click();
@@ -242,6 +245,7 @@ test('cloud sync is opt-in, encrypted, and carries progress to another device', 
   expect(store.size).toBe(0);
   await row(a, 'Puzzles').locator('a', { hasText: 'Study' }).click();
   await a.click('#reveal'); await a.click('.ease.e4');
+  await expect(a.locator('#c-new')).toHaveText('19');
   await a.goto('/anki/#/sync');
   await a.click('#s-on');
   await expect(a.locator('#s-status')).toContainText('Synced');

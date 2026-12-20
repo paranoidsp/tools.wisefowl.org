@@ -669,7 +669,7 @@ async function editor({ note, deckId }) {
     if (!confirm('Delete this note and its cards?')) return;
     await db.del('cards', (await db.byIndex('cards', 'noteId', note.id)).map((c) => c.id));
     await db.del('notes', note.id);
-    toast('Deleted'); history.back();
+    toast('Deleted'); go(`#/browse/${note.deckId}`);
   });
   const onKey = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); save(); }
