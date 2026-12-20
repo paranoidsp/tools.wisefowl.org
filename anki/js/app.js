@@ -86,8 +86,13 @@ const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
 
 // ---- Home -------------------------------------------------------------------------
 async function home() {
+  const startedAt = location.hash;
+  const onHome = () => { const r = location.hash.replace(/^#\/?/, '').split('/')[0]; return !r || !(r in routes); };
+  if (!onHome()) return; // e.g. a library import finished after you moved to another page
   const decks = (await db.all('decks')).sort((a, b) => a.name.localeCompare(b.name));
   const counts = await deckCounts();
+  const badge = await syncBadge();
+  if (location.hash !== startedAt) return; // you navigated away while this was loading
   const installed = new Set(decks.map((d) => d.libraryId).filter(Boolean));
   view().innerHTML = `
     <div class="toolbar">
@@ -122,7 +127,7 @@ async function home() {
         <div class="deck-desc">${esc(l.about)} ${l.link ? `<a href="${l.link}" target="_blank" rel="noopener">source</a>` : ''}</div></div>
         <button class="small lib-add" data-lib="${l.id}" ${installed.has(l.id) ? 'disabled' : ''}>${installed.has(l.id) ? 'Added' : 'Add'}</button></li>`).join('')}
     </ul>
-    <p class="notice">Your decks and progress are stored in this browser (IndexedDB). ${await syncBadge()}</p>`;
+    <p class="notice">Your decks and progress are stored in this browser (IndexedDB). ${badge}</p>`;
 
   $('#new-deck').onclick = async () => {
     const name = prompt('Deck name (use :: for subdecks, e.g. Maths::Probability)');
@@ -148,7 +153,7 @@ async function addFromLibrary(id, btn) {
     const r = await fmt.importUrl(new URL(l.url, location.href).href, { source: l.link || l.url, onProgress: (m) => btn && (btn.textContent = m) });
     for (const d of r.decks) await db.put('decks', { ...d, libraryId: id });
     toast(`Added “${l.name}”: ${r.added} notes, ${r.cards} cards.`);
-    if (btn && location.hash.replace(/^#\/?/, "") === "") home();
+    if (btn) home(); // no-op if you have navigated away (home checks)
     return r;
   } catch (e) {
     toast(e.message, 'error');
